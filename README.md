@@ -3,30 +3,79 @@
 > RickRoller is a dumb (yet funny) project mostly used as a pretext to play with Google Cloud Run,
 GitHub Actions and to try Open Source best practices. Keep reading to know more about what I learned.
 
-Transform any web page into a RickRoller! Test it live
-:point_right: [**https://rroll.derlin.ch**](https://rroll.derlin.ch).
+Transform any web page into a RickRoller!
 
-> [!NOTE]  
-> The demo runs on Google Cloud Run and may take a moment to start... Be patient :).
-> 
-> *I deployed it initially on [Divio](https://divio.com) (which is awesome, check it out), but some
-> people used it to rickroll their friends with websites that were detected by AWS to be scams,
-> and AWS forced me to take it down.*
+> [!IMPORTANT]
+> **The public demo (`rroll.derlin.ch`) is offline for good.** See [why](#why-is-there-no-public-demo).
+> You can still run your own instance in one command:
+> ```bash
+> docker run --rm -p 8080:8080 derlin/rickroller:latest
+> ```
+> Then open http://localhost:8080.
 
-<!-- ![big](https://user-images.githubusercontent.com/5463445/163544627-6fcf82e5-caf9-467c-b234-b0a496b93b5c.png) -->
 <!-- generated using https://screely.com -->
-[![preview](https://github.com/derlin/rickroller/assets/5463445/e4568944-eb92-46bb-a0a8-7d6e78a8cd22)](https://tinyurl.eu.aldryn.io)
+![preview](https://github.com/derlin/rickroller/assets/5463445/e4568944-eb92-46bb-a0a8-7d6e78a8cd22)
 
-Simply take a webpage, paste its URL into the box, and BAM! The same webpage will be displayed,
+Take a webpage, paste its URL into the box, and BAM! The same webpage will be displayed,
 but every click will redirect you to the famous Rick Astley video,
 [never gonna give you up](https://www.youtube.com/watch?v=dQw4w9WgXcQ).
 
-:new: To make it even more efficient at trolling your friends, RickRoller can now disguise itself
-as an URL shortener (requires a database)!
+To make it even more efficient at trolling your friends, RickRoller can disguise itself
+as an URL shortener (requires a database).
 Learn more at [docs/persistence](docs/persistence.md).
 
-To run RickRoller locally or deploy it using Docker, see [docs/quickstart](docs/quickstart.md).
-To better understand how the RickRolling works, see [docs/rickrolling](docs/rickrolling.md).
+## Run your own
+
+RickRoller is a single Docker image, with an optional database. It runs anywhere a container runs:
+your laptop, a VPS, Google Cloud Run, etc.
+
+* To run it locally or with Docker, see [docs/quickstart](docs/quickstart.md).
+* To enable the URL shortener, see [docs/persistence](docs/persistence.md).
+* To deploy it to Google Cloud Run from GitHub Actions, see
+  [Deploying to Cloud Run](#deploying-to-cloud-run-with-github-action) below.
+* To understand how the RickRolling works, see [docs/rickrolling](docs/rickrolling.md).
+
+> [!WARNING]
+> Do not expose an instance on a domain you care about.
+> Read [the next section](#why-is-there-no-public-demo) first.
+
+## Why is there no public demo?
+
+A public demo ran for a few years, last at `rroll.derlin.ch`. It is offline for good.
+
+**The cause.** RickRoller serves a copy of someone else's web page from its own domain.
+A phishing site does exactly the same. Security tools look at the page, not at the intent:
+a rickrolled login page and a real phishing page are identical to them. And on a public instance,
+visitors choose which pages get rickrolled, not the owner.
+
+**What happened.** The demo was flagged again and again, by tools that do not talk to each other:
+
+| Who | What they did | Effect |
+|-----|---------------|--------|
+| AWS | Detected scam websites among the rickrolled pages | The first demo, hosted on [Divio](https://divio.com), had to go |
+| Google Safe Browsing | Reported "social engineering content" on a rickrolled link | Chrome showed a red warning, search results were demoted |
+| Google Cloud | Issued a warning on the project running the second demo | The project was at risk of suspension |
+| Fortinet | Rated the domain "Phishing, High Risk" | Networks behind a Fortinet firewall blocked it |
+| DNS4EU | Added the domain to its protective blocklist | Networks using this DNS resolver blocked it |
+
+**The real problem.** Most of these tools flagged `derlin.ch`, not only `rroll.derlin.ch`.
+My personal website and every other project on the domain were blocked with it, on networks
+I do not control.
+
+<details>
+<summary>The email from Google</summary>
+<img src="docs/img/safe-browsing-warning.png" width="500" alt="Google Search Console: social engineering content detected on derlin.ch">
+</details>
+
+**Why I gave up.** Each tool has its own review process, and each review takes days.
+One rickrolled link is enough to start again. This is too much trouble for a joke, so
+`rroll.derlin.ch` now redirects to this repository.
+
+**If you run your own**, learn from my mistakes:
+
+* use a dedicated domain, never a subdomain of a domain you care about;
+* keep the instance private (local network, VPN or authentication) if you can;
+* if the instance is public, expect it to be flagged sooner or later.
 
 -------------
 
